@@ -1,28 +1,57 @@
-# Create T3 App
+# Shiny Grid
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+A Pokémon shiny-hunting grid game built with TanStack Start.
 
-## What's next? How do I make an app with this?
+## Stack
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+- [TanStack Start](https://tanstack.com/start) (Vite 8, Nitro `node-server` preset)
+- React 19, Mantine, Tailwind CSS 4
+- Prisma 7 with PostgreSQL (driver adapters: `@prisma/adapter-pg` + `pg`)
+- Better Auth (Discord sign-in)
+- TypeScript 7 (tsgo)
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+## Prerequisites
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+- **Node 26** and **pnpm 12** — install both with [mise](https://mise.jdx.dev/): `mise install` (reads `.mise.toml`). The exact pnpm version is pinned in `package.json` (`packageManager`).
+- A PostgreSQL database.
 
-## Learn More
+## Setup
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+```sh
+pnpm install            # also runs `prisma generate` (postinstall)
+cp .env.example .env    # then fill in the values
+pnpm db:migrate         # apply migrations (prisma migrate deploy)
+pnpm db:seed            # load the Pokédex data (DEV ONLY — wipes existing rows!)
+pnpm dev                # start the dev server on http://localhost:3000
+```
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+Environment variables (see `.env.example` and `src/env.ts`): `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, and the Discord OAuth pair `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET`.
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+## Commands
 
-## How do I deploy this?
+| Command           | What it does                                        |
+| ----------------- | --------------------------------------------------- |
+| `pnpm dev`        | Vite dev server                                     |
+| `pnpm build`      | Production build into `.output/`                    |
+| `pnpm start`      | Run the built server (loads `.env` if present)      |
+| `pnpm typecheck`  | `tsc --noEmit`                                      |
+| `pnpm db:migrate` | Apply pending migrations (`prisma migrate deploy`)  |
+| `pnpm db:seed`    | Seed the database (**destructive — dev only**)      |
+| `pnpm db:studio`  | Prisma Studio                                       |
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+## Deployment (Docker / Coolify)
+
+The `Dockerfile` builds a multi-stage image on `node:26-alpine` using pnpm. The container applies Prisma migrations and then starts the Nitro server on port 3000 (`PORT`/`HOST` env vars are respected):
+
+```sh
+docker build -t shiny-grid .
+docker run -p 3000:3000 \
+  -e DATABASE_URL=postgresql://... \
+  -e AUTH_SECRET=... \
+  -e AUTH_URL=https://your-domain \
+  -e DISCORD_CLIENT_ID=... \
+  -e DISCORD_CLIENT_SECRET=... \
+  shiny-grid
+```
+
+On Coolify: create a Dockerfile-based app from this repository, expose port 3000, and set the environment variables above in the UI. Share links use the site's own origin at runtime, so no build-time configuration is required. **Never run `db:seed` against the production database** — it deletes all rows first.
