@@ -9,19 +9,19 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SeedRouteImport } from './routes/$seed'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SeedRouteImport } from './routes/$seed'
 import { Route as SeedUsernameRouteImport } from './routes/$seed/$username'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
-const SeedRoute = SeedRouteImport.update({
-  id: '/$seed',
-  path: '/$seed',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeedRoute = SeedRouteImport.update({
+  id: '/$seed',
+  path: '/$seed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeedUsernameRoute = SeedUsernameRouteImport.update({
@@ -70,18 +70,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/$seed': {
-      id: '/$seed'
-      path: '/$seed'
-      fullPath: '/$seed'
-      preLoaderRoute: typeof SeedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$seed': {
+      id: '/$seed'
+      path: '/$seed'
+      fullPath: '/$seed'
+      preLoaderRoute: typeof SeedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$seed/$username': {
