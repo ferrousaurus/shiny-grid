@@ -2,8 +2,8 @@ import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
 const getEnv = (key: string): string | undefined => {
-  const d = (globalThis as any).Deno;
-  return typeof d !== "undefined" ? d.env.get(key) : undefined;
+  const proc = (globalThis as any).process;
+  return proc?.env?.[key];
 };
 
 /**
@@ -11,10 +11,8 @@ const getEnv = (key: string): string | undefined => {
  *
  * In TanStack Start (Vite), `import.meta.env` only exposes `VITE_*`-prefixed
  * vars (plus built-ins like `MODE`/`DEV`/`PROD`). Server-only secrets such as
- * `DATABASE_URL`, `AUTH_SECRET`, provider credentials, and even
- * `NODE_ENV` are NOT on `import.meta.env` and must be read from `import.meta.env`.
- * Only the client-exposed var (`VITE_API_URL`) is sourced from
- * `import.meta.env` so it gets baked into the client bundle.
+ * `DATABASE_URL`, `AUTH_SECRET`, and provider credentials are NOT on
+ * `import.meta.env` and must be read from `process.env` (Node).
  */
 export const env = createEnv({
   server: {
@@ -40,17 +38,8 @@ export const env = createEnv({
     TWITCH_CLIENT_SECRET: z.string().optional(),
   },
 
-  client: {
-    VITE_API_URL: z.string().url(),
-  },
-
-  clientPrefix: "VITE_",
-
   runtimeEnv: {
-    // Client-only: sourced from Vite's `import.meta.env` (baked into bundle).
-    VITE_API_URL: import.meta.env.VITE_API_URL,
-
-    // Server-only: `import.meta.env`, NOT `import.meta.env`.
+    // Server-only: read from `process.env`; never baked into the client bundle.
     AUTH_SECRET: getEnv("AUTH_SECRET"),
     AUTH_URL: getEnv("AUTH_URL"),
 

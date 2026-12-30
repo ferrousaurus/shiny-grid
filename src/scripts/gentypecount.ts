@@ -35,5 +35,5 @@ main()
   .catch(async (e) => {
     console.error(e);
     await prisma.$disconnect();
-    Deno.exit(1);
+    process.exit(1);
   });

@@ -10,7 +10,7 @@ export default function Share({ seed }: ShareProps) {
   const session = authClient.useSession();
 
   function handleShare() {
-    const baseUrl = import.meta.env.VITE_API_URL ?? "";
+    const baseUrl = window.location.origin;
     void navigator.clipboard
       .writeText(`${baseUrl}/${seed}/${session.data?.user.name}`)
       .then(() => toast("A sharable link has been copied to your clipboard!"));
