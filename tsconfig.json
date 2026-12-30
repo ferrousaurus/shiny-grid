@@ -3,11 +3,18 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "target": "ES2023",
+    "lib": ["ESNext", "dom", "dom.iterable", "dom.asynciterable"],
+    "types": ["vite/client", "node"],
     "strict": true,
+    "strictNullChecks": true,
     "esModuleInterop": true,
     "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": true,
+    "noUncheckedIndexedAccess": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true
-  }
+  },
+  "exclude": ["dist", ".output", ".tanstack", "coverage"]
 }

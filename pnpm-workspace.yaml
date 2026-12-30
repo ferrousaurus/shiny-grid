@@ -1,0 +1,8 @@
+# pnpm settings (single-package project). `allowBuilds` replaces deno.json's
+# `allowScripts`: only the dependencies listed here may run install scripts.
+allowBuilds:
+  "@prisma/client": true
+  "@prisma/engines": true
+  better-sqlite3: true
+  esbuild: true
+  prisma: true
