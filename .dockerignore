@@ -1,0 +1,10 @@
+.git
+node_modules
+.output
+dist
+.tanstack
+.zed
+.env
+.env*.local
+.DS_Store
+docker-compose.yml
